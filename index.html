@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard RSE | Jeampierre Ynga</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES TEMA NATURALEZA --- */
+        :root {
+            --primary: #15803d;      /* Verde Bosque */
+            --secondary: #16a34a;    /* Verde Hoja */
+            --accent: #84cc16;       /* Lima */
+            --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            
+            --glass-bg: rgba(255, 255, 255, 0.6); /* Vidrio Blanco */
+            --glass-border: rgba(255, 255, 255, 0.8);
+            
+            --text-main: #064e3b;    /* Verde muy oscuro para texto */
+            --text-muted: #3f6212;   /* Verde oliva para subtítulos */
+            
+            --card-shadow: 0 10px 30px rgba(22, 163, 74, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* --- FONDO ANIMADO (CANVAS) --- */
+        #particles-js {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            /* Fondo base por si falla el canvas */
+            background: linear-gradient(to bottom, #f0fdf4, #bbf7d0); 
+        }
+
+        /* --- SCROLLBAR VERDE --- */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f0fdf4; }
+        ::-webkit-scrollbar-thumb { background: #86efac; border-radius: 5px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4ade80; }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            padding: 4rem 1rem;
+            position: relative;
+            animation: slideDown 1s ease-out;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background: rgba(34, 197, 94, 0.15);
+            color: #15803d;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            /* Degradado de texto verde oscuro a esmeralda */
+            background: linear-gradient(135deg, #14532d 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+
+        /* --- BUSCADOR ESTILO NATURE --- */
+        .search-container {
+            max-width: 500px;
+            margin: 2rem auto 0;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            padding-left: 3rem;
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid transparent;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .search-input:focus {
+            background: #fff;
+            border-color: var(--secondary);
+            box-shadow: 0 4px 25px rgba(22, 163, 74, 0.25);
+        }
+
+        .search-input::placeholder { color: #a3a3a3; }
+
+        .search-icon {
+            position: absolute;
+            left: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+        }
+
+        /* --- GRID PRINCIPAL --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* --- COLUMNAS (VIDRIO BLANCO) --- */
+        .column {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.05);
+        }
+
+        .column-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(22, 163, 74, 0.1);
+            margin-bottom: 0.5rem;
+        }
+
+        .col-icon {
+            width: 45px; height: 45px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .column h2 {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* --- TARJETAS (Hojas de papel flotantes) --- */
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid #fff;
+            border-radius: 18px;
+            padding: 1.5rem;
+            cursor: pointer;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: perspective(1000px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .card:hover {
+            background: #ffffff;
+            border-color: var(--secondary);
+            box-shadow: 0 15px 30px rgba(22, 163, 74, 0.2);
+            transform: translateY(-5px);
+        }
+
+        .card-icon-box {
+            width: 55px; height: 55px;
+            background: linear-gradient(135deg, #dcfce7 0%, #f0fdf4 100%);
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-icon-box {
+            background: var(--primary);
+            color: #fff;
+            transform: rotate(10deg) scale(1.1);
+        }
+
+        .card-content h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+            color: var(--text-main);
+        }
+        
+        .card-content p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* --- MODAL --- */
+        .modal-wrap {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(6, 78, 59, 0.4); /* Fondo verde oscuro semitransparente */
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none;
+            transition: all 0.4s ease;
+        }
+
+        .modal-wrap.active { opacity: 1; pointer-events: all; }
+
+        .modal {
+            background: #ffffff;
+            width: 90%; max-width: 700px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            transform: translateY(50px) scale(0.95);
+            transition: all 0.4s ease;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Decoración de hoja en modal */
+        .modal::before {
+            content: '\f06c'; /* Icono hoja FontAwesome */
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: -20px; right: -20px;
+            font-size: 10rem;
+            color: rgba(22, 163, 74, 0.05);
+            transform: rotate(20deg);
+            pointer-events: none;
+        }
+
+        .modal-wrap.active .modal { transform: translateY(0) scale(1); }
+
+        .modal-header {
+            padding: 2rem;
+            background: #f0fdf4;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #dcfce7;
+        }
+
+        .modal-header h2 { 
+            font-size: 1.6rem; 
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .modal-close {
+            background: #fff;
+            border: 1px solid #dcfce7;
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            color: var(--primary);
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .modal-close:hover { background: #fee2e2; color: #ef4444; border-color: #fecaca; }
+
+        .modal-body { padding: 2.5rem; font-size: 1.1rem; line-height: 1.7; color: #374151; }
+        .modal-body strong { color: var(--primary); }
+        .modal-body ul { margin-left: 1.5rem; margin-top: 1rem; }
+        .modal-body li { margin-bottom: 0.5rem; }
+        
+        footer {
+            text-align: center; padding: 3rem; margin-top: 3rem;
+            color: var(--text-muted); font-weight: 600;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            header h1 { font-size: 2.2rem; }
+            .container { grid-template-columns: 1fr; }
+        }
+
+        /* Animación de entrada */
+        @keyframes slideDown { from { opacity:0; transform: translateY(-20px); } to { opacity:1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-js"></canvas>
+
+    <header>
+        <div class="badge">Evaluación Continua 2</div>
+        <h1><i class="fa-solid fa-leaf"></i> Marco Normativo & RSE</h1>
+        <p>Dashboard Interactivo | Docente: <strong>Daniela de los Milagros Bonilla Quispe</strong></p>
+        <p style="font-size: 0.9rem; margin-top: 10px; opacity: 0.8;">Presione o haga click en cada tarjeta para ver la información</p>
+        
+        <div class="search-container">
+            <i class="fa-solid fa-search search-icon"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Buscar norma ambiental...">
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="column">
+            <div class="column-header">
+                <div class="col-icon"><i class="fa-solid fa-flag"></i></div>
+                <h2>Normativa Nacional</h2>
+            </div>
+            
+            <div class="card" onclick="openModal('lga')">
+                <div class="card-icon-box"><i class="fa-solid fa-scale-balanced"></i></div>
+                <div class="card-content">
+                    <h3>Ley General del Ambiente</h3>
+                    <p>N° 28611</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('snga')">
+                <div class="card-icon-box"><i class="fa-solid fa-sitemap"></i></div>
+                <div class="card-content">
+                    <h3>SNGA</h3>
+                    <p>Sistema Nacional</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('pna')">
+                <div class="card-icon-box"><i class="fa-solid fa-file-signature"></i></div>
+                <div class="card-content">
+                    <h3>PNA</h3>
+                    <p>Política Nacional</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('senace')">
+                <div class="card-icon-box"><i class="fa-solid fa-certificate"></i></div>
+                <div class="card-content">
+                    <h3>SENACE</h3>
+                    <p>Certificación Inversiones</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('oefa')">
+                <div class="card-icon-box"><i class="fa-solid fa-gavel"></i></div>
+                <div class="card-content">
+                    <h3>OEFA</h3>
+                    <p>Fiscalización</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="column-header">
+                <div class="col-icon"><i class="fa-solid fa-check-double"></i></div>
+                <h2>Certificaciones I</h2>
+            </div>
+            
+            <div class="card" onclick="openModal('iso14001')">
+                <div class="card-icon-box"><i class="fa-solid fa-leaf"></i></div>
+                <div class="card-content">
+                    <h3>ISO 14001</h3>
+                    <p>Gestión Ambiental</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('sa8000')">
+                <div class="card-icon-box"><i class="fa-solid fa-users"></i></div>
+                <div class="card-content">
+                    <h3>SA 8000</h3>
+                    <p>Responsabilidad Social</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('iso45001')">
+                <div class="card-icon-box"><i class="fa-solid fa-helmet-safety"></i></div>
+                <div class="card-content">
+                    <h3>ISO 45001</h3>
+                    <p>Seguridad y Salud</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('iso50001')">
+                <div class="card-icon-box"><i class="fa-solid fa-bolt"></i></div>
+                <div class="card-content">
+                    <h3>ISO 50001</h3>
+                    <p>Energía</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('iso37001')">
+                <div class="card-icon-box"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <div class="card-content">
+                    <h3>ISO 37001</h3>
+                    <p>Antisoborno</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="column">
+            <div class="column-header">
+                <div class="col-icon"><i class="fa-solid fa-earth-americas"></i></div>
+                <h2>Certificaciones II</h2>
+            </div>
+            
+            <div class="card" onclick="openModal('iso26000')">
+                <div class="card-icon-box"><i class="fa-solid fa-book-open-reader"></i></div>
+                <div class="card-content">
+                    <h3>ISO 26000</h3>
+                    <p>Guía de RS</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('sge21')">
+                <div class="card-icon-box"><i class="fa-solid fa-medal"></i></div>
+                <div class="card-content">
+                    <h3>SGE 21</h3>
+                    <p>Gestión Ética</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('gri')">
+                <div class="card-icon-box"><i class="fa-solid fa-chart-pie"></i></div>
+                <div class="card-content">
+                    <h3>Estándares GRI</h3>
+                    <p>Reportes</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('aa1000')">
+                <div class="card-icon-box"><i class="fa-solid fa-handshake"></i></div>
+                <div class="card-content">
+                    <h3>Norma AA1000</h3>
+                    <p>Stakeholders</p>
+                </div>
+            </div>
+
+            <div class="card" onclick="openModal('bcorp')">
+                <div class="card-icon-box"><i class="fa-solid fa-b"></i></div>
+                <div class="card-content">
+                    <h3>Sistema B</h3>
+                    <p>Triple Impacto</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <p>Desarrollado por Jeampierre Ynga Larios | Para la mejor Docente del 2026</p>
+    </footer>
+
+    <div class="modal-wrap" id="modalWrap" onclick="closeModal(event)">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Título</h2>
+                <button class="modal-close" onclick="closeModalBtn()">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- DIBUJO DE HOJAS EN CANVAS --- */
+        const canvas = document.getElementById('particles-js');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particlesArray;
+        const mouse = { x: null, y: null, radius: 150 };
+
+        window.addEventListener('mousemove', function(event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        // Clase Hoja
+        class Particle {
+            constructor(x, y, size, speedX, speedY, color, angle, spin) {
+                this.x = x; this.y = y;
+                this.size = size;
+                this.speedX = speedX; this.speedY = speedY;
+                this.color = color;
+                this.angle = angle;
+                this.spin = spin;
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                // Dibujar forma de hoja simple (dos curvas cuadráticas)
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(this.size, -this.size, this.size * 2, 0);
+                ctx.quadraticCurveTo(this.size, this.size, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                // Movimiento
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.angle += this.spin;
+
+                // Rebote en bordes (o reaparecer)
+                if (this.x > canvas.width || this.x < 0) this.speedX = -this.speedX;
+                if (this.y > canvas.height || this.y < 0) this.speedY = -this.speedY;
+
+                // Interacción Mouse (Las hojas huyen suavemente)
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if (distance < mouse.radius) {
+                    if (mouse.x < this.x && this.x < canvas.width - 10) this.x += 2;
+                    if (mouse.x > this.x && this.x > 10) this.x -= 2;
+                    if (mouse.y < this.y && this.y < canvas.height - 10) this.y += 2;
+                    if (mouse.y > this.y && this.y > 10) this.y -= 2;
+                }
+
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 15000; // Densidad de hojas
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 8) + 5;
+                let x = Math.random() * canvas.width;
+                let y = Math.random() * canvas.height;
+                let speedX = (Math.random() * 1) - 0.5;
+                let speedY = (Math.random() * 1) - 0.5;
+                let angle = Math.random() * 360;
+                let spin = (Math.random() * 0.02) - 0.01;
+                // Colores de hojas: verdes variados
+                let colors = ['rgba(22, 163, 74, 0.4)', 'rgba(74, 222, 128, 0.4)', 'rgba(21, 128, 61, 0.3)'];
+                let color = colors[Math.floor(Math.random() * colors.length)];
+                
+                particlesArray.push(new Particle(x, y, size, speedX, speedY, color, angle, spin));
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+        }
+
+        init();
+        animate();
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+
+        /* --- TILT 3D --- */
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -5;
+                const rotateY = ((x - centerX) / centerX) * 5;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        /* --- DATA --- */
+        const data = {
+            lga: { title: "Ley General del Ambiente", content: `<p>Norma principal que estructura la gestión ambiental en Perú (Ley N° 28611).</p><ul><li><strong>Derecho:</strong> A vivir en un ambiente saludable.</li><li><strong>Deber:</strong> Proteger el entorno para futuras generaciones.</li><li><strong>Objetivo:</strong> Lograr el desarrollo sostenible del país.</li></ul>` },
+            snga: { title: "SNGA", content: `<p>Sistema Nacional de Gestión Ambiental.</p><p>Organiza las funciones ambientales del Estado bajo la rectoría del MINAM. Conecta los niveles de gobierno nacional, regional y local.</p>` },
+            pna: { title: "Política Nacional del Ambiente", content: `<p>Instrumento de planificación obligatorio.</p><ol><li>Conservación de recursos naturales.</li><li>Gestión integral de calidad ambiental.</li><li>Gobernanza ambiental.</li><li>Compromisos internacionales.</li></ol>` },
+            senace: { title: "SENACE", content: `<p>Servicio Nacional de Certificación Ambiental.</p><p>Revisa y aprueba los Estudios de Impacto Ambiental detallados (EIA-d) de los grandes proyectos de inversión.</p>` },
+            oefa: { title: "OEFA", content: `<p>Organismo de Evaluación y Fiscalización Ambiental.</p><p>Se encarga de vigilar, supervisar y sancionar a las empresas que incumplen las normas ambientales.</p>` },
+            
+            iso14001: { title: "ISO 14001", content: `<p>Estándar internacional de <strong>Gestión Ambiental</strong>.</p><p>Ayuda a las empresas a identificar y gestionar riesgos ambientales, reducir residuos y cumplir la ley.</p>` },
+            sa8000: { title: "SA 8000", content: `<p>Certificación de <strong>Responsabilidad Social</strong>.</p><p>Garantiza condiciones laborales justas: prohíbe el trabajo infantil y forzoso, y asegura la seguridad laboral.</p>` },
+            iso45001: { title: "ISO 45001", content: `<p>Seguridad y Salud en el Trabajo.</p><p>Norma para prevenir accidentes laborales y proteger la salud física y mental de los trabajadores.</p>` },
+            iso50001: { title: "ISO 50001", content: `<p>Gestión de la Energía.</p><p>Enfocada en mejorar la eficiencia energética para reducir costos y emisiones de efecto invernadero.</p>` },
+            iso37001: { title: "ISO 37001", content: `<p>Sistema de Gestión Antisoborno.</p><p>Establece medidas para prevenir y detectar la corrupción dentro de las organizaciones.</p>` },
+            
+            iso26000: { title: "ISO 26000", content: `<p>Guía de Responsabilidad Social.</p><p>No es certificable. Ofrece directrices sobre gobernanza, derechos humanos, prácticas laborales y medio ambiente.</p>` },
+            sge21: { title: "Norma SGE 21", content: `<p>Sistema de Gestión Ética y Socialmente Responsable.</p><p>Norma europea que permite auditar la RSE en 9 áreas de gestión.</p>` },
+            gri: { title: "Estándares GRI", content: `<p>Global Reporting Initiative.</p><p>El marco más usado para elaborar <strong>Reportes de Sostenibilidad</strong> y comunicar impactos.</p>` },
+            aa1000: { title: "Norma AA1000", content: `<p>Centrada en el compromiso con los <strong>Grupos de Interés</strong> (Stakeholders).</p><p>Asegura que la empresa responda a las necesidades de la sociedad.</p>` },
+            bcorp: { title: "Sistema B (B Corp)", content: `<p>Empresas de Triple Impacto.</p><p>Compañías que modifican sus estatutos legales para obligarse a generar impacto social y ambiental positivo, no solo económico.</p>` }
+        };
+
+        const modalWrap = document.getElementById('modalWrap');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        function openModal(key) {
+            if(data[key]) {
+                modalTitle.innerHTML = data[key].title;
+                modalBody.innerHTML = data[key].content;
+                modalWrap.classList.add('active');
+            }
+        }
+
+        function closeModalBtn() { modalWrap.classList.remove('active'); }
+        function closeModal(e) { if(e.target === modalWrap) closeModalBtn(); }
+        document.addEventListener('keydown', (e) => { if(e.key === 'Escape') closeModalBtn(); });
+
+        /* FILTRO */
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.card').forEach(card => {
+                const txt = card.textContent.toLowerCase();
+                card.style.display = txt.includes(term) ? 'flex' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
